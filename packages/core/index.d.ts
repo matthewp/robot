@@ -1,16 +1,5 @@
 declare module 'robot3' {
 
-  /**
-   * TS Helpers
-   */
-  type NestedKeys<T> = T extends object
-    ? {
-      [P in keyof T]-?: P extends string ? keyof T[P] : never
-    }[keyof T]
-    : never
-
-  type AllStateKeys<T> = NestedKeys<T> | keyof T;
-
   type MachineStates<S = {}, F extends string = string> = {
     [K in keyof S]: {
       final: boolean
@@ -40,7 +29,7 @@ declare module 'robot3' {
     initial: keyof S,
     states: S,
     context?: ContextFunction<C>
-  ): Machine<S, C, AllStateKeys<S>>
+  ): Machine<S, C, keyof S>
   /**
    * The `createMachine` function creates a state machine. It takes an object of *states* with the key being the state name.
    * The value is usually *state* but might also be *invoke*.
@@ -51,7 +40,7 @@ declare module 'robot3' {
   export function createMachine<S extends MachineStates<S, F>, C = {}, F extends string = string>(
     states: S,
     context?: ContextFunction<C>
-  ): Machine<S, C, AllStateKeys<S>>;
+  ): Machine<S, C, keyof S>;
 
   /**
    * The `state` function returns a state object. A state can take transitions, immediates, reducers and actions as arguments.
