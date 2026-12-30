@@ -53,14 +53,17 @@ let immediateType = {};
 export let transition = makeTransition.bind(transitionType);
 export let immediate = makeTransition.bind(immediateType, null);
 
-function enterImmediate(machine, service, event) {
+function enterImmediate(machine, service, event, from) {
+  // Notify before a nested transition replaces this state. Initial entry is silent.
+  if(from !== undefined) service.onChange(service);
+  if(service.machine !== machine) return service.machine;
   return transitionTo(service, machine, event, this.immediates) || machine;
 }
 
 function enterState(machine, service, event, from) {
   if(from !== machine.current)
     service.context = this.reducers.call(service, service.context, event);
-  return this.immediates ? enterImmediate.call(this, machine, service, event) : machine;
+  return this.immediates ? enterImmediate.call(this, machine, service, event, from) : machine;
 }
 
 function transitionsToMap(transitions) {
@@ -181,7 +184,7 @@ function transitionTo(service, machine, fromEvent, candidates) {
       let state = newMachine.state.value;
       service.machine = newMachine;
       let ret = state.enter(newMachine, service, fromEvent, machine.current);
-      service.onChange(service);
+      if(!state.immediates) service.onChange(service);
       return ret;
     }
   }
