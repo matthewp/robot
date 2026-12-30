@@ -135,3 +135,13 @@ test('types nested machine', () => {
   expectTypeOf<ObjectParams['type']>().toEqualTypeOf<'next' | 'startBlinking' | 'finishBlinking'>();
 })
 
+
+test('machine.current is typed as the state names (#241)', () => {
+  const machine = createMachine({
+    a: state(transition('next', 'b')),
+    b: state()
+  });
+
+  expectTypeOf<typeof machine['current']>().toEqualTypeOf<'a' | 'b'>();
+  expectTypeOf<typeof machine['state']['name']>().toEqualTypeOf<'a' | 'b'>();
+});
